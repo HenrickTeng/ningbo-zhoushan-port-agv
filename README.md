@@ -26,9 +26,17 @@ Gazebo Harmonic 目前装在 Linux 主目录 `/home/henrick/.local/gz-harmonic`�
 | 路径 | 内容 |
 |---|---|
 | `多车协同demo/` | 多车调度、YAML 地图、三维窗口、Gazebo 世界、ROS 2 话题 |
-| `originbot资料/` | OriginBot / 地瓜教学资料的本地副本 |
-| `*.SLDPRT` `*.SLDASM` `*.stp` | 箱体、托盘和旧车模 |
+| `*.SLDPRT` `*.SLDASM` `*.DWG` `*.DXF` | 本项目箱体、托盘和旧车模 |
 | `ToDo_先有车_20261102.md` | 先把车做出来的备忘 |
+
+OriginBot / 地瓜的官方资料请从原仓库和文档站获取，本仓库不再镜像这些内容：
+
+- OriginBot 官网：https://www.originbot.org/
+- 机器人端功能包：https://github.com/guyuehome/originbot
+- 电脑端功能包：https://github.com/guyuehome/originbot_desktop
+- 控制器源码：https://github.com/guyuehome/originbot_controller
+- RDK 文档：https://developer.d-robotics.cc/rdk_doc
+- TROS 文档：https://developer.d-robotics.cc/tros_doc
 
 ## 课上口径
 

@@ -13,6 +13,11 @@
 # Nested clones of third-party OriginBot / ROS docs.
 **/.git.nested/
 
+# Local vendor teaching copies. Keep on disk, do not publish.
+originbot资料/
+OriginBot三维模型.stp
+OriginBot三维模型.SLDASM
+
 # Secrets
 .env
 .env.*

@@ -1,0 +1,122 @@
+# 一期场地 3600 x 2700 mm，1:16。坐标：西南角为原点，x 向东，y 向北，单位米。
+# 路网来自 2026-10-23 交付包 gen_plans_v4.py。改这份文件就能扩图，不必改调度代码。
+name: 一期
+title: 宁波舟山港微缩沙盘 · 一期 3.6×2.7 m
+size_m: [3.60, 2.70]
+scale: "1:16"
+one_way: true
+notes: >
+  单向环路：闸口 → 主路西行 → 西联络道南行 → 跨下集卡道东行 → 纵路B北行 → 回主路。
+  车到站后原地等待，假装装卸，不画托盘和箱子动作。
+
+roads:
+  - {id: main_a, x: 0.00, y: 1.59, w: 3.60, h: 0.60, label: 主路A}
+  - {id: west,   x: 0.00, y: 0.645, w: 0.60, h: 1.545, label: 西联络道}
+  - {id: east_b, x: 2.40, y: 0.645, w: 0.60, h: 1.545, label: 纵路B}
+  - {id: truck,  x: 0.00, y: 0.645, w: 2.40, h: 0.30, label: 跨下集卡道}
+
+zones:
+  - {id: rmg, x: 0.00, y: 0.00, w: 2.40, h: 1.59, kind: yard, label: 龙门吊作业带}
+  - {id: yard_c, x: 3.00, y: 0.00, w: 0.60, h: 1.59, kind: yard, label: 箱区C}
+  - {id: gate, x: 3.00, y: 1.59, w: 0.60, h: 0.60, kind: gate, label: 闸口}
+  - {id: open, x: 1.20, y: 2.19, w: 1.20, h: 0.51, kind: open, label: 开敞堆场/会车港}
+  - {id: uturn, x: 0.00, y: 1.59, w: 1.20, h: 1.11, kind: open, label: 掉头演练区}
+
+# 激光雷达会打到这些矩形。箱子按 1:16 场景箱摆，高度高于 OriginBot 雷达。
+obstacles:
+  # 南侧箱区，作业带内
+  - {id: a1, x: 0.66, y: 0.08, w: 0.76, h: 0.15, kind: box40}
+  - {id: a2, x: 1.44, y: 0.08, w: 0.76, h: 0.15, kind: box40}
+  - {id: a3, x: 0.66, y: 0.25, w: 0.76, h: 0.15, kind: box40}
+  - {id: a4, x: 1.44, y: 0.25, w: 0.38, h: 0.15, kind: box20}
+  - {id: a5, x: 1.84, y: 0.25, w: 0.38, h: 0.15, kind: box20}
+  - {id: a6, x: 0.66, y: 0.42, w: 0.76, h: 0.15, kind: box40}
+  - {id: a7, x: 1.44, y: 0.42, w: 0.76, h: 0.15, kind: box40}
+  # 北侧箱区
+  - {id: b1, x: 0.66, y: 0.98, w: 0.76, h: 0.15, kind: box40}
+  - {id: b2, x: 1.44, y: 0.98, w: 0.76, h: 0.15, kind: box40}
+  - {id: b3, x: 0.66, y: 1.15, w: 0.76, h: 0.15, kind: box40}
+  - {id: b4, x: 1.44, y: 1.15, w: 0.38, h: 0.15, kind: box20}
+  - {id: b5, x: 1.84, y: 1.15, w: 0.38, h: 0.15, kind: box20}
+  - {id: b6, x: 0.66, y: 1.32, w: 0.76, h: 0.15, kind: box40}
+  - {id: b7, x: 1.44, y: 1.32, w: 0.76, h: 0.15, kind: box40}
+  # 箱区 C 竖放 40ft + 横放 20ft
+  - {id: c1, x: 3.02, y: 0.06, w: 0.15, h: 0.76, kind: box40}
+  - {id: c2, x: 3.20, y: 0.06, w: 0.15, h: 0.76, kind: box40}
+  - {id: c3, x: 3.03, y: 0.88, w: 0.38, h: 0.15, kind: box20}
+  - {id: c4, x: 3.03, y: 1.06, w: 0.38, h: 0.15, kind: box20}
+  - {id: c5, x: 3.03, y: 1.24, w: 0.38, h: 0.15, kind: box20}
+  # 闸口门柱
+  - {id: gate_s, x: 3.03, y: 1.61, w: 0.54, h: 0.04, kind: pillar}
+  - {id: gate_n, x: 3.03, y: 2.13, w: 0.54, h: 0.04, kind: pillar}
+  # 场地围墙
+  - {id: wall_s, x: -0.04, y: -0.04, w: 3.68, h: 0.04, kind: wall}
+  - {id: wall_n, x: -0.04, y: 2.70, w: 3.68, h: 0.04, kind: wall}
+  - {id: wall_w, x: -0.04, y: 0.00, w: 0.04, h: 2.70, kind: wall}
+  - {id: wall_e, x: 3.60, y: 0.00, w: 0.04, h: 2.70, kind: wall}
+
+waypoints:
+  gate:     {xy: [3.30, 1.89], kind: station}
+  j_ne:     {xy: [2.70, 1.89], kind: intersection}
+  main_e:   {xy: [2.10, 1.89], kind: road}
+  main_mid: {xy: [1.50, 1.89], kind: road}
+  main_w:   {xy: [0.90, 1.89], kind: road}
+  j_nw:     {xy: [0.30, 1.89], kind: intersection}
+  west_mid: {xy: [0.30, 1.35], kind: road}
+  j_sw:     {xy: [0.30, 0.795], kind: intersection}
+  yard_a:   {xy: [1.05, 0.795], kind: station}
+  yard_b:   {xy: [1.70, 0.795], kind: station}
+  j_se:     {xy: [2.70, 0.795], kind: intersection}
+  yard_c:   {xy: [2.70, 1.20], kind: station}
+  east_n:   {xy: [2.70, 1.55], kind: road}
+  hold_1:   {xy: [1.50, 2.42], kind: hold}
+  hold_2:   {xy: [1.85, 2.42], kind: hold}
+  hold_3:   {xy: [2.20, 2.42], kind: hold}
+
+# 单向边。扩图时只加点和边。
+edges:
+  - [gate, j_ne]
+  - [j_ne, main_e]
+  - [main_e, main_mid]
+  - [main_mid, main_w]
+  - [main_w, j_nw]
+  - [j_nw, west_mid]
+  - [west_mid, j_sw]
+  - [j_sw, yard_a]
+  - [yard_a, yard_b]
+  - [yard_b, j_se]
+  - [j_se, yard_c]
+  - [yard_c, east_n]
+  - [east_n, j_ne]
+  - [j_ne, gate]
+
+# 会车港停靠位：任务做完先离开站点，避免堵住闸口和箱区。进出都走主路中点。
+spur_edges:
+  - [main_mid, hold_1]
+  - [main_mid, hold_2]
+  - [main_mid, hold_3]
+
+stations:
+  gate:   {waypoint: gate,   label: 闸口,     dwell_s: 2.5, action: 假装查验}
+  yard_a: {waypoint: yard_a, label: 箱区A南,  dwell_s: 3.0, action: 假装装卸}
+  yard_b: {waypoint: yard_b, label: 箱区B北,  dwell_s: 3.0, action: 假装装卸}
+  yard_c: {waypoint: yard_c, label: 箱区C,    dwell_s: 3.0, action: 假装装卸}
+
+intersections:
+  j_nw: {waypoint: j_nw, radius: 0.28, label: 西北十字}
+  j_ne: {waypoint: j_ne, radius: 0.28, label: 东北丁字}
+  j_sw: {waypoint: j_sw, radius: 0.26, label: 西南丁字}
+  j_se: {waypoint: j_se, radius: 0.26, label: 东南丁字}
+
+spawns:
+  - {id: agv1, waypoint: gate, yaw: 3.1416}
+  - {id: agv2, waypoint: main_mid, yaw: 3.1416}
+  - {id: agv3, waypoint: yard_b, yaw: 0.0}
+
+tasks:
+  - {id: T1, pickup: yard_a, dropoff: gate,   box: "1:40横置20ft示意"}
+  - {id: T2, pickup: yard_c, dropoff: yard_b, box: "1:40横置20ft示意"}
+  - {id: T3, pickup: yard_b, dropoff: gate,   box: "1:40横置20ft示意"}
+  - {id: T4, pickup: yard_a, dropoff: yard_c, box: "1:40横置20ft示意"}
+  - {id: T5, pickup: gate,   dropoff: yard_a, box: "1:40横置20ft示意"}
+  - {id: T6, pickup: yard_c, dropoff: gate,   box: "1:40横置20ft示意"}

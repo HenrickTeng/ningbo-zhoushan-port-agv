@@ -1,0 +1,47 @@
+map=/media/henrick/Windows/宁波港口agv项目/多车协同demo/maps/phase1.yaml
+time=87.50
+finished=True
+collisions=0
+strategy=nearest
+T1 done agv3 yard_a->gate
+T2 done agv2 yard_c->yard_b
+T3 done agv3 yard_b->gate
+T4 done agv2 yard_a->yard_c
+T5 done agv1 gate->yard_a
+T6 done agv1 yard_c->gate
+[   0.0s] 加载地图 宁波舟山港微缩沙盘 · 一期 3.6×2.7 m，3 台 OriginBot，策略 nearest
+[   0.1s] agv3 最近优先接到 T3: yard_b → gate
+[   0.1s] agv1 最近优先接到 T5: gate → yard_a
+[   0.1s] agv2 最近优先接到 T4: yard_a → yard_c
+[   0.1s] agv1 到达 闸口，假装查验（装货）2.5s
+[   0.1s] agv3 到达 箱区B北，假装装卸（装货）3.0s
+[   2.6s] agv1 装货等待结束，前往 箱区A南
+[   3.1s] agv3 装货等待结束，前往 闸口
+[  21.4s] agv2 到达 箱区A南，假装装卸（装货）3.0s
+[  22.5s] agv3 到达 闸口，假装查验（卸货）2.5s
+[  24.5s] agv2 装货等待结束，前往 箱区C
+[  25.1s] agv3 完成 T3
+[  25.1s] agv3 最近优先接到 T1: yard_a → gate
+[  35.5s] agv1 到达 箱区A南，假装装卸（卸货）3.0s
+[  37.3s] agv2 到达 箱区C，假装装卸（卸货）3.0s
+[  38.5s] agv1 完成 T5
+[  38.6s] agv1 最近优先接到 T6: yard_c → gate
+[  40.3s] agv2 完成 T4
+[  40.3s] agv2 最近优先接到 T2: yard_c → yard_b
+[  40.3s] agv2 到达 箱区C，假装装卸（装货）3.0s
+[  43.4s] agv2 装货等待结束，前往 箱区B北
+[  51.3s] agv1 到达 箱区C，假装装卸（装货）3.0s
+[  54.4s] agv1 装货等待结束，前往 闸口
+[  59.6s] agv3 到达 箱区A南，假装装卸（装货）3.0s
+[  62.6s] agv3 装货等待结束，前往 闸口
+[  63.9s] agv1 到达 闸口，假装查验（卸货）2.5s
+[  66.4s] agv1 完成 T6
+[  66.4s] agv1 离开站点，前往停靠位
+[  79.8s] agv2 到达 箱区B北，假装装卸（卸货）3.0s
+[  82.3s] agv1 回到停靠位，等待下一单
+[  82.8s] agv2 完成 T2
+[  82.8s] agv2 离开站点，前往停靠位
+[  84.9s] agv3 到达 闸口，假装查验（卸货）2.5s
+[  87.5s] agv3 完成 T1
+[  87.5s] agv3 离开站点，前往停靠位
+[  87.5s] 全部任务完成：6/6，碰撞计数 0

@@ -1,0 +1,21 @@
+# Python
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/.pytest_cache/
+
+# Local sim / editor junk
+**/.conda/
+**/output/gzshot/
+~$*
+*.tmp
+
+# Nested clones of third-party OriginBot / ROS docs.
+**/.git.nested/
+
+# Secrets
+.env
+.env.*
+!.env.example
+**/*credential*
+**/*secret*

@@ -195,7 +195,14 @@ def generate(map_path: Path, out_path: Path, robot_count: int = 3) -> None:
             )
         )
     for obs in port.obstacles:
-        h = BOX_H.get(obs.kind, 0.15)
+        if obs.kind in ("box40", "box20"):
+            try:
+                denom = float(str(port.scale).split(":")[-1])
+                h = 2.591 / max(denom, 1.0)
+            except (TypeError, ValueError):
+                h = BOX_H.get(obs.kind, 0.15)
+        else:
+            h = BOX_H.get(obs.kind, 0.15)
         color = OBS_COLOR.get(obs.kind, "0.5 0.5 0.5 1")
         if obs.kind == "box40":
             color = "0.72 0.33 0.25 1" if hash(obs.id) % 2 == 0 else "0.25 0.42 0.55 1"
@@ -227,14 +234,15 @@ def generate(map_path: Path, out_path: Path, robot_count: int = 3) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase", type=int, default=3, choices=[1, 2, 3])
+    parser.add_argument("--phase", type=int, default=3, choices=[1, 2, 3, 4])
     parser.add_argument("--robots", type=int, default=3)
     parser.add_argument("--out", default="")
     parser.add_argument("--all", action="store_true", help="生成一/二/三期全部世界")
     args = parser.parse_args()
     phases = (1, 2, 3) if args.all else (args.phase,)
     for phase in phases:
-        out = Path(args.out) if args.out and not args.all else Path(__file__).parent / "worlds" / f"phase{phase}.sdf"
+        stem = "meishan" if phase == 4 else f"phase{phase}"
+        out = Path(args.out) if args.out and not args.all else Path(__file__).parent / "worlds" / f"{stem}.sdf"
         generate(default_map_path(phase), out, robot_count=args.robots)
 
 

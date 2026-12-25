@@ -4,11 +4,14 @@
 
 默认打开三期大图的三维窗口。同一份 YAML 地图也能生成 Gazebo Harmonic 世界，后面加传感器、物理和 ROS 2 接口时不用重画场地。
 
+港方施工图没有公开下载。窗口里的「梅山大场景」用的是 OpenStreetMap 上宁波舟山港梅东集装箱码头的公开轮廓和内部道路，真实大约 1965 m × 845 m，按 1:50 缩到约 40.7 × 19.6 m。这是其中一个正式港区，不是教室沙盘。
+
 ## 立刻运行
 
 ```bash
 cd "/media/henrick/Windows/宁波港口agv项目/多车协同demo"
 ./run_3d.sh
+./run_3d.sh --phase 4
 ```
 
 窗口里可以：
@@ -80,7 +83,7 @@ ros2 topic echo /agv2/odom --once
 3. 加路网点 `waypoints` 和边 `edges`
 4. 路口写进 `intersections`，调度会自动上锁
 
-`phase2.yaml`、`phase3.yaml` 就是按 10 月 23 日二期、三期场地图扩出来的例子。改完 YAML 后重新运行 `python3 gazebo/generate_world.py --phase 3`，Gazebo 场地会跟着更新。
+`phase2.yaml`、`phase3.yaml` 就是按 10 月 23 日二期、三期场地图扩出来的例子。`maps/meishan.yaml` 由 `python3 maps/generate_meishan.py` 根据 OSM 数据生成。改完 YAML 后重新运行 `python3 gazebo/generate_world.py --phase 3`，Gazebo 场地会跟着更新。
 
 ## 这版刻意没做的事
 

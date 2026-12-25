@@ -107,6 +107,8 @@ class PortMap:
     tasks: List[Task]
     holds: List[str] = field(default_factory=list)
     graph: Dict[str, List[Tuple[str, float]]] = field(default_factory=dict)
+    obstacle_cell: float = 2.0
+    obstacle_grid: Dict[Tuple[int, int], List[Rect]] = field(default_factory=dict)
 
     def xy(self, waypoint_id: str) -> XY:
         wp = self.waypoints[waypoint_id]
@@ -125,10 +127,56 @@ class PortMap:
                 best, best_d = item, d
         return best
 
-    def lidar_range(self, ox: float, oy: float, yaw: float, max_range: float) -> float:
+    def build_obstacle_index(self) -> None:
+        grid: Dict[Tuple[int, int], List[Rect]] = {}
+        cell = self.obstacle_cell
+        for rect in self.obstacles:
+            x0 = int(math.floor(rect.x / cell))
+            y0 = int(math.floor(rect.y / cell))
+            x1 = int(math.floor((rect.x + rect.w) / cell))
+            y1 = int(math.floor((rect.y + rect.h) / cell))
+            for ix in range(x0, x1 + 1):
+                for iy in range(y0, y1 + 1):
+                    grid.setdefault((ix, iy), []).append(rect)
+        self.obstacle_grid = grid
+
+    def obstacles_near(self, ox: float, oy: float, radius: float) -> List[Rect]:
+        nearby = []
+        seen = set()
+        cell = self.obstacle_cell
+        x0 = int(math.floor((ox - radius) / cell))
+        y0 = int(math.floor((oy - radius) / cell))
+        x1 = int(math.floor((ox + radius) / cell))
+        y1 = int(math.floor((oy + radius) / cell))
+        candidates: List[Rect]
+        if self.obstacle_grid:
+            candidates = []
+            for ix in range(x0, x1 + 1):
+                for iy in range(y0, y1 + 1):
+                    candidates.extend(self.obstacle_grid.get((ix, iy), ()))
+        else:
+            candidates = self.obstacles
+        for rect in candidates:
+            if rect.id in seen:
+                continue
+            seen.add(rect.id)
+            nearest_x = min(max(ox, rect.x), rect.x + rect.w)
+            nearest_y = min(max(oy, rect.y), rect.y + rect.h)
+            if math.hypot(ox - nearest_x, oy - nearest_y) <= radius:
+                nearby.append(rect)
+        return nearby
+
+    def lidar_range(
+        self,
+        ox: float,
+        oy: float,
+        yaw: float,
+        max_range: float,
+        obstacles: Optional[Sequence[Rect]] = None,
+    ) -> float:
         dx, dy = math.cos(yaw), math.sin(yaw)
         hit = max_range
-        for rect in self.obstacles:
+        for rect in self.obstacles if obstacles is None else obstacles:
             dist = rect.ray_hit(ox, oy, dx, dy, max_range)
             if dist is not None and dist < hit:
                 hit = dist
@@ -255,6 +303,7 @@ def load_map(path: str | Path) -> PortMap:
         graph[a].append((b, cost))
         graph[b].append((a, cost))
     port.graph = graph
+    port.build_obstacle_index()
     _validate(port)
     return port
 
@@ -286,4 +335,6 @@ def _validate(port: PortMap) -> None:
 
 def default_map_path(phase: int = 1) -> Path:
     root = Path(__file__).resolve().parents[1]
+    if phase == 4:
+        return root / "maps" / "meishan.yaml"
     return root / "maps" / f"phase{phase}.yaml"

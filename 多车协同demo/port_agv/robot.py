@@ -83,14 +83,16 @@ class OriginBot:
             return None
         return self.path[self.path_index]
 
-    def sense(self, port: PortMap, others: Sequence["OriginBot"]) -> LidarScan:
+    def sense(self, port: PortMap, others: Sequence["OriginBot"], beams: int = LIDAR_BEAMS) -> LidarScan:
         ranges: List[float] = []
         angle_min = -math.pi
         angle_max = math.pi
-        increment = (angle_max - angle_min) / LIDAR_BEAMS
-        for i in range(LIDAR_BEAMS):
+        beams = max(36, int(beams))
+        increment = (angle_max - angle_min) / beams
+        nearby = port.obstacles_near(self.x, self.y, LIDAR_MAX)
+        for i in range(beams):
             beam_yaw = self.yaw + angle_min + i * increment
-            hit = port.lidar_range(self.x, self.y, beam_yaw, LIDAR_MAX)
+            hit = port.lidar_range(self.x, self.y, beam_yaw, LIDAR_MAX, nearby)
             hit = min(hit, _circle_hit(self, others, beam_yaw))
             ranges.append(max(LIDAR_MIN, hit) if hit < LIDAR_MAX else LIDAR_MAX)
         self.scan = LidarScan(ranges, angle_min, angle_max, increment)

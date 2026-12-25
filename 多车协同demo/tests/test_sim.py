@@ -14,7 +14,7 @@ from port_agv.world import World
 
 
 def test_maps_load_and_route():
-    for phase in (1, 2, 3):
+    for phase in (1, 2, 3, 4):
         port = load_map(default_map_path(phase))
         starts = [port.spawns[0]["waypoint"]] + [s.waypoint for s in port.stations.values()]
         for start in starts:

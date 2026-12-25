@@ -39,19 +39,25 @@ from OpenGL.GL import (
     GL_PROJECTION,
     GL_QUADS,
     GL_SMOOTH,
+    GL_COMPILE,
     glBegin,
+    glCallList,
     glClear,
     glClearColor,
     glColor3f,
     glColorMaterial,
+    glDeleteLists,
     glDisable,
     glEnable,
     glEnd,
+    glEndList,
+    glGenLists,
     glLightModelfv,
     glLightfv,
     glLineWidth,
     glLoadIdentity,
     glMatrixMode,
+    glNewList,
     glNormal3f,
     glPopMatrix,
     glPushMatrix,
@@ -75,6 +81,7 @@ MAP_CHOICES = (
     ("一期 3.6×2.7 m", 1),
     ("二期 5.4×4.2 m", 2),
     ("三期 6.0×4.8 m", 3),
+    ("梅山大场景 40.7×19.6 m", 4),
 )
 ZONE_COLOR = {
     "yard": (0.93, 0.91, 0.86),
@@ -90,6 +97,14 @@ OBS_COLOR = {
     "pillar": (0.31, 0.33, 0.35),
     "wall": (0.36, 0.38, 0.40),
 }
+
+
+def _box_height(port) -> float:
+    try:
+        denom = float(str(port.scale).split(":")[-1])
+        return 2.591 / max(denom, 1.0)
+    except (TypeError, ValueError):
+        return BOX_HEIGHT
 
 
 def _hex(color: str) -> tuple[float, float, float]:
@@ -126,6 +141,8 @@ class PortGLWidget(QOpenGLWidget):
         self.pitch = 38.0
         self.distance = 7.2
         self.last_pos = None
+        self.static_list = 0
+        self.static_key = None
         self.setMinimumSize(860, 640)
 
     def initializeGL(self) -> None:
@@ -150,7 +167,8 @@ class PortGLWidget(QOpenGLWidget):
         glMatrixMode(GL_PROJECTION)
         glLoadIdentity()
         aspect = max(0.2, self.width() / max(1, self.height()))
-        gluPerspective(42.0, aspect, 0.05, 40.0)
+        far = max(80.0, self.distance * 4.0 + max(port.width, port.height) * 2.0)
+        gluPerspective(42.0, aspect, 0.05, far)
         glMatrixMode(GL_MODELVIEW)
         glLoadIdentity()
         glLightfv(GL_LIGHT0, GL_POSITION, (0.35, -0.55, 1.0, 0.0))
@@ -161,14 +179,28 @@ class PortGLWidget(QOpenGLWidget):
         eye_y = cy + self.distance * math.cos(pitch) * math.sin(yaw)
         eye_z = 0.35 + self.distance * math.sin(pitch)
         gluLookAt(eye_x, eye_y, eye_z, cx, cy, 0.05, 0.0, 0.0, 1.0)
-        self._draw_port(world)
+        self._ensure_static_list(world)
+        if self.static_list:
+            glCallList(self.static_list)
+        self._draw_locks(world)
         if self.app_ref.show_lidar:
             self._draw_lidar(world)
         for robot in world.robots:
-            self._draw_robot(robot)
+            self._draw_robot(robot, world.port.width)
 
-    def _draw_port(self, world: World) -> None:
-        port = world.port
+    def _ensure_static_list(self, world: World) -> None:
+        key = (world.port.title, len(world.port.obstacles), world.port.width, world.port.height)
+        if self.static_list and self.static_key == key:
+            return
+        if self.static_list:
+            glDeleteLists(self.static_list, 1)
+        self.static_list = glGenLists(1)
+        glNewList(self.static_list, GL_COMPILE)
+        self._draw_static_port(world.port)
+        glEndList()
+        self.static_key = key
+
+    def _draw_static_port(self, port) -> None:
         _box(0.0, 0.0, -0.02, port.width, port.height, 0.02, (0.90, 0.88, 0.83))
         for zone in port.zones:
             height = 0.004 if zone.kind != "water" else 0.012
@@ -181,17 +213,30 @@ class PortGLWidget(QOpenGLWidget):
             _box(road.x, road.y, 0.0, road.w, road.h, 0.006, (0.55, 0.58, 0.61))
         for obs in port.obstacles:
             if obs.kind == "wall":
-                height = WALL_HEIGHT
-            elif obs.kind == "pillar":
-                height = 0.12
-            else:
-                height = BOX_HEIGHT
+                _box(obs.x, obs.y, 0.006, obs.w, obs.h, WALL_HEIGHT, OBS_COLOR["wall"])
+                continue
+            if obs.kind == "pillar":
+                _box(obs.x, obs.y, 0.006, obs.w, obs.h, 0.12, OBS_COLOR["pillar"])
+                continue
             color = OBS_COLOR.get(obs.kind, (0.5, 0.5, 0.5))
-            if obs.kind == "box40":
-                color = (0.72, 0.33, 0.25) if hash(obs.id) % 2 == 0 else (0.25, 0.42, 0.55)
-            _box(obs.x, obs.y, 0.006, obs.w, obs.h, height, color)
+            if obs.kind in ("box40", "box20"):
+                palette = (
+                    (0.72, 0.33, 0.25),
+                    (0.25, 0.42, 0.55),
+                    (0.78, 0.63, 0.17),
+                    (0.28, 0.50, 0.38),
+                )
+                color = palette[hash(obs.id) % len(palette)]
+            box_h = _box_height(port)
+            layers = 1 + (hash(obs.id) % 2) if port.width > 10 else 1
+            for layer in range(layers):
+                shade = 1.0 - 0.08 * layer
+                layer_color = tuple(max(0.08, c * shade) for c in color)
+                _box(obs.x, obs.y, 0.006 + layer * box_h, obs.w, obs.h, box_h, layer_color)
+
+    def _draw_locks(self, world: World) -> None:
+        port = world.port
         glDisable(GL_LIGHTING)
-        glColor3f(0.15, 0.35, 0.42)
         glLineWidth(2.0)
         glBegin(GL_LINES)
         for item in port.intersections.values():
@@ -201,9 +246,9 @@ class PortGLWidget(QOpenGLWidget):
                 glColor3f(0.75, 0.22, 0.18)
             else:
                 glColor3f(0.17, 0.37, 0.54)
-            for i in range(24):
-                a0 = 2 * math.pi * i / 24
-                a1 = 2 * math.pi * (i + 1) / 24
+            for i in range(12):
+                a0 = 2 * math.pi * i / 12
+                a1 = 2 * math.pi * (i + 1) / 12
                 glVertex3f(ix + item.radius * math.cos(a0), iy + item.radius * math.sin(a0), 0.02)
                 glVertex3f(ix + item.radius * math.cos(a1), iy + item.radius * math.sin(a1), 0.02)
         glEnd()
@@ -228,16 +273,19 @@ class PortGLWidget(QOpenGLWidget):
         glEnd()
         glEnable(GL_LIGHTING)
 
-    def _draw_robot(self, robot) -> None:
+    def _draw_robot(self, robot, map_width: float) -> None:
         glPushMatrix()
         glTranslatef(robot.x, robot.y, 0.0)
         glRotatef(math.degrees(robot.yaw), 0.0, 0.0, 1.0)
         color = _hex(robot.color)
+        if map_width > 10:
+            _box(-0.16, -0.16, 0.012, 0.32, 0.32, 0.012, color)
         _box(-BODY_LENGTH / 2, -BODY_WIDTH / 2, 0.02, BODY_LENGTH, BODY_WIDTH, BODY_HEIGHT - 0.02, color)
         _box(BODY_LENGTH / 2 - 0.03, -0.02, 0.05, 0.04, 0.04, 0.03, (0.95, 0.95, 0.95))
         _box(-0.03, -0.03, BODY_HEIGHT, 0.06, 0.06, 0.02, (0.15, 0.16, 0.17))
-        _box(-0.012, -0.012, BODY_HEIGHT + 0.02, 0.024, 0.024, 0.22, color)
-        _box(-0.05, -0.01, BODY_HEIGHT + 0.20, 0.10, 0.02, 0.06, color)
+        mast = 0.55 if map_width > 10 else 0.22
+        _box(-0.012, -0.012, BODY_HEIGHT + 0.02, 0.024, 0.024, mast, color)
+        _box(-0.05, -0.01, BODY_HEIGHT + mast - 0.02, 0.10, 0.02, 0.06, color)
         if robot.carrying:
             _box(-0.16, -0.076, 0.03, 0.061, 0.151, 0.065, (0.25, 0.42, 0.55))
         glPopMatrix()
@@ -258,7 +306,8 @@ class PortGLWidget(QOpenGLWidget):
 
     def wheelEvent(self, event) -> None:
         delta = event.angleDelta().y()
-        self.distance = max(2.4, min(16.0, self.distance - delta * 0.004))
+        span = math.hypot(self.app_ref.world.port.width, self.app_ref.world.port.height)
+        self.distance = max(2.4, min(max(16.0, span * 1.8), self.distance - delta * 0.008 * max(1.0, span / 8.0)))
         self.update()
 
 
@@ -273,6 +322,11 @@ class Demo3DWindow(QMainWindow):
         self.setWindowTitle("宁波舟山港 · OriginBot 三维多车协同")
         self.resize(1480, 900)
         self._build()
+        span = math.hypot(world.port.width, world.port.height)
+        self.gl.distance = max(5.4, span * 0.78)
+        if world.port.width > 10:
+            self.gl.pitch = 52.0
+            self.resize(1600, 960)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._tick)
         self.timer.start(50)
@@ -340,6 +394,7 @@ class Demo3DWindow(QMainWindow):
         self.status = QLabel()
         self.status.setAlignment(Qt.AlignTop | Qt.AlignLeft)
         self.status.setWordWrap(True)
+        self.status.setMaximumHeight(240)
         col.addWidget(self.status)
         self.log = QTextEdit()
         self.log.setReadOnly(True)
@@ -350,8 +405,10 @@ class Demo3DWindow(QMainWindow):
     def _map_index(self) -> int:
         title = self.world.port.title
         for i, (name, _phase) in enumerate(MAP_CHOICES):
-            if name[:2] in title:
+            if name.split()[0] in title or name[:2] in title:
                 return i
+        if "梅东" in title or "梅山" in title:
+            return 3
         return 2
 
     def _toggle_pause(self) -> None:
@@ -371,17 +428,34 @@ class Demo3DWindow(QMainWindow):
     def _on_map(self, index: int) -> None:
         phase = MAP_CHOICES[index][1]
         strategy = self.world.strategy
-        self.world = World.from_map(default_map_path(phase), strategy=strategy, robot_count=3)
-        self.selected = self.world.robots[0].id if self.world.robots else None
-        self.paused = False
-        self.pause_btn.setText("暂停")
-        self.gl.distance = 5.4 if phase == 1 else 7.2 if phase == 2 else 8.4
+        self.paused = True
+        self.status.setText("正在切换地图，请稍候…")
+        QApplication.setOverrideCursor(Qt.WaitCursor)
+        QApplication.processEvents()
+        try:
+            self.world = World.from_map(default_map_path(phase), strategy=strategy, robot_count=None)
+            self.selected = self.world.robots[0].id if self.world.robots else None
+            self.gl.static_key = None
+            span = math.hypot(self.world.port.width, self.world.port.height)
+            self.gl.distance = max(5.4, span * 0.78)
+            self.gl.pitch = 52.0 if self.world.port.width > 10 else 38.0
+            self.gl.update()
+            QApplication.processEvents()
+        finally:
+            QApplication.restoreOverrideCursor()
+            self.paused = False
+            self.pause_btn.setText("暂停")
 
     def _tick(self) -> None:
         if not self.paused and not self.world.finished:
             steps = max(1, int(self.speed * 2))
             for _ in range(steps):
-                self.world.step(0.05)
+                # 控制不靠每台车的全向雷达，窗口里只给当前选中车扫一圈，避免大场景卡顿。
+                self.world.step(0.05, sense=False)
+        if self.show_lidar:
+            selected = self.selected_robot()
+            if selected is not None:
+                selected.sense(self.world.port, self.world.robots, beams=72)
         self.gl.update()
         self._refresh_text()
 
@@ -398,9 +472,12 @@ class Demo3DWindow(QMainWindow):
             cargo = "载箱" if robot["carrying"] else "空车"
             lines.append(f"{robot['id']}  {robot['state']}  {task}  {cargo}{wait}")
         lines.append("")
-        for task in snap["tasks"]:
+        shown = snap["tasks"][:8]
+        for task in shown:
             who = task["assigned_to"] or "-"
             lines.append(f"{task['id']} {task['status']:8} {who}  {task['pickup']}→{task['dropoff']}")
+        if len(snap["tasks"]) > len(shown):
+            lines.append(f"… 还有 {len(snap['tasks']) - len(shown)} 个任务")
         self.status.setText("\n".join(lines))
         self.log.setPlainText("\n".join(self.world.events[-18:]))
         self.log.verticalScrollBar().setValue(self.log.verticalScrollBar().maximum())

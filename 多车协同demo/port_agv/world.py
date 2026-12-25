@@ -16,6 +16,12 @@ COLORS = {
     "agv2": "#2b5f8a",
     "agv3": "#3e6b4f",
     "agv4": "#b07a20",
+    "agv5": "#6c4b8a",
+    "agv6": "#1f7a8c",
+    "agv7": "#c45c26",
+    "agv8": "#3d5a40",
+    "agv9": "#8c3a4a",
+    "agv10": "#3454d1",
 }
 
 
@@ -74,7 +80,7 @@ class World:
                 continue
             robot.x, robot.y, robot.yaw = pose
 
-    def step(self, dt: float, integrate: bool = True, arrive_dist: float = 0.045) -> None:
+    def step(self, dt: float, integrate: bool = True, arrive_dist: float = 0.045, sense: bool = True) -> None:
         self.arrive_dist = arrive_dist
         if self.finished:
             return
@@ -83,8 +89,9 @@ class World:
         for line in assign_tasks(self.port, self.robots, self.tasks, self.strategy, busy_nodes):
             self.log(line)
 
-        for robot in self.robots:
-            robot.sense(self.port, self.robots)
+        if sense:
+            for robot in self.robots:
+                robot.sense(self.port, self.robots)
 
         for robot in self.robots:
             self._step_robot(robot, dt, integrate=integrate, arrive_dist=arrive_dist)

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="openstreetmap-cgimap 2.1.1 (2721943 spike-07.openstreetmap.org)" copyright="OpenStreetMap and contributors" attribution="http://www.openstreetmap.org/copyright" license="http://opendatacommons.org/licenses/odbl/1-0/">
+ <node id="72439814" visible="true" version="3" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7668977" lon="121.9957163">
+  <tag k="source" v="PGS"/>
+ </node>
+ <node id="5263603911" visible="true" version="1" changeset="54326548" timestamp="2017-12-04T11:40:56Z" user="sabas88" uid="454589" lat="29.7700770" lon="121.9907311"/>
+ <node id="5263603912" visible="true" version="1" changeset="54326548" timestamp="2017-12-04T11:40:56Z" user="sabas88" uid="454589" lat="29.7828302" lon="122.0032838"/>
+ <node id="5263603913" visible="true" version="1" changeset="54326548" timestamp="2017-12-04T11:40:56Z" user="sabas88" uid="454589" lat="29.7826626" lon="122.0036057"/>
+ <node id="5263603914" visible="true" version="1" changeset="54326548" timestamp="2017-12-04T11:40:56Z" user="sabas88" uid="454589" lat="29.7829420" lon="122.0040777"/>
+ <node id="5263603915" visible="true" version="1" changeset="54326548" timestamp="2017-12-04T11:40:56Z" user="sabas88" uid="454589" lat="29.7803719" lon="122.0076397"/>
+ <node id="5263604626" visible="true" version="2" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7667625" lon="121.9950511"/>
+ <node id="5422113744" visible="true" version="1" changeset="56486394" timestamp="2018-02-19T09:42:28Z" user="ParadoX_ZLWC" uid="2507347" lat="29.7790484" lon="122.0093581"/>
+ <node id="5422113746" visible="true" version="3" changeset="90446400" timestamp="2020-09-05T09:33:54Z" user="Ometepe" uid="10019169" lat="29.7788866" lon="122.0091981"/>
+ <node id="5422113747" visible="true" version="2" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7765826" lon="122.0068336"/>
+ <node id="5422113748" visible="true" version="2" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7764095" lon="122.0066410"/>
+ <node id="7212173952" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7670549" lon="121.9971312"/>
+ <node id="7212173953" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7671641" lon="121.9964881"/>
+ <node id="7212173956" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7673942" lon="121.9967932"/>
+ <node id="7212173957" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7671723" lon="121.9973251"/>
+ <node id="7212173958" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7681894" lon="121.9985072"/>
+ <node id="7212173959" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7692632" lon="121.9996145"/>
+ <node id="7212173960" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7694321" lon="121.9997837"/>
+ <node id="7212173961" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7716706" lon="122.0019607"/>
+ <node id="7212173962" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7718161" lon="122.0021060"/>
+ <node id="7212173963" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7741748" lon="122.0041887"/>
+ <node id="7212173964" visible="true" version="1" changeset="81018965" timestamp="2020-02-14T16:57:19Z" user="bovik" uid="288257" lat="29.7743074" lon="122.0043691"/>
+ <node id="7212173965" visible="true" version="2" changeset="90446400" timestamp="2020-09-05T09:33:54Z" user="Ometepe" uid="10019169" lat="29.7784466" lon="122.0087609"/>
+ <node id="7212173966" visible="true" version="2" changeset="90446400" timestamp="2020-09-05T09:33:54Z" user="Ometepe" uid="10019169" lat="29.7785537" lon="122.0088842"/>
+ <way id="544521507" visible="true" version="4" changeset="172329794" timestamp="2025-09-23T08:01:00Z" user="Andypig Zhu" uid="8480775">
+  <nd ref="5263603915"/>
+  <nd ref="5263603914"/>
+  <nd ref="5263603913"/>
+  <nd ref="5263603912"/>
+  <nd ref="5263603911"/>
+  <nd ref="5263604626"/>
+  <nd ref="72439814"/>
+  <nd ref="7212173953"/>
+  <nd ref="7212173956"/>
+  <nd ref="7212173952"/>
+  <nd ref="7212173957"/>
+  <nd ref="7212173958"/>
+  <nd ref="7212173959"/>
+  <nd ref="7212173960"/>
+  <nd ref="7212173961"/>
+  <nd ref="7212173962"/>
+  <nd ref="7212173963"/>
+  <nd ref="7212173964"/>
+  <nd ref="5422113748"/>
+  <nd ref="5422113747"/>
+  <nd ref="7212173965"/>
+  <nd ref="7212173966"/>
+  <nd ref="5422113746"/>
+  <nd ref="5422113744"/>
+  <nd ref="5263603915"/>
+  <tag k="cargo" v="container"/>
+  <tag k="industrial" v="port"/>
+  <tag k="landuse" v="industrial"/>
+  <tag k="name" v="宁波舟山港股份有限公司梅东集装箱码头分公司"/>
+  <tag k="name:en" v="Ningbo-Zhoushan Port Group Meidong Container Terminal Co.,ltd"/>
+  <tag k="port" v="cargo"/>
+ </way>
+</osm>

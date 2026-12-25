@@ -110,13 +110,14 @@ class FleetGz:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--phase", type=int, default=3, choices=[1, 2, 3])
+    parser.add_argument("--phase", type=int, default=3, choices=[1, 2, 3, 4])
     parser.add_argument("--strategy", default="nearest")
     parser.add_argument("--robots", type=int, default=3)
     parser.add_argument("--seconds", type=float, default=0.0)
     args = parser.parse_args()
     world = World.from_map(default_map_path(args.phase), strategy=args.strategy, robot_count=args.robots)
-    fleet = FleetGz(world, world_name=f"phase{args.phase}")
+    world_name = "meishan" if args.phase == 4 else f"phase{args.phase}"
+    fleet = FleetGz(world, world_name=world_name)
     print("Gazebo 调度已启动，等待车辆世界坐标 ...", flush=True)
     fleet.spin(args.seconds)
     return 0

@@ -28,6 +28,7 @@ MAP_CHOICES = (
     ("一期 3.6×2.7 m", 1),
     ("二期 5.4×4.2 m", 2),
     ("三期 6.0×4.8 m", 3),
+    ("梅山大场景 40.7×19.6 m", 4),
 )
 OBS_FILL = {
     "box40": "#b8543f",
@@ -60,7 +61,7 @@ class DemoApp:
         usable_w = screen_w - 420
         usable_h = screen_h - 120
         port = self.world.port
-        return max(120.0, min(usable_w / port.width, usable_h / port.height, 280.0))
+        return max(18.0, min(usable_w / port.width, usable_h / port.height, 280.0))
 
     def run(self) -> None:
         self.root.mainloop()
@@ -156,7 +157,10 @@ class DemoApp:
         self.pause_btn.configure(text="继续" if self.paused else "暂停")
 
     def _single_step(self) -> None:
-        self.world.step(0.05)
+        self.world.step(0.05, sense=False)
+        selected = self._selected_robot()
+        if selected is not None:
+            selected.sense(self.world.port, self.world.robots, beams=72)
         self._draw()
 
     def _on_speed(self, _event=None) -> None:
@@ -165,15 +169,17 @@ class DemoApp:
     def _map_label(self) -> str:
         title = self.world.port.title
         for name, _phase in MAP_CHOICES:
-            if name[:2] in title:
+            if name.split()[0] in title or name[:2] in title:
                 return name
+        if "梅东" in title or "梅山" in title:
+            return MAP_CHOICES[-1][0]
         return MAP_CHOICES[0][0]
 
     def _on_map(self, _event=None) -> None:
         chosen = self.map_var.get()
         phase = next(phase for name, phase in MAP_CHOICES if name == chosen)
         strategy = self.strategy_var.get()
-        self.world = World.from_map(default_map_path(phase), strategy=strategy, robot_count=3)
+        self.world = World.from_map(default_map_path(phase), strategy=strategy, robot_count=None)
         self.selected = self.world.robots[0].id if self.world.robots else None
         self.scale = self._fit_scale()
         port = self.world.port
@@ -206,7 +212,11 @@ class DemoApp:
         if not self.paused and not self.world.finished:
             steps = max(1, int(self.speed * 2))
             for _ in range(steps):
-                self.world.step(0.05)
+                self.world.step(0.05, sense=False)
+        if self.show_lidar:
+            selected = self._selected_robot()
+            if selected is not None:
+                selected.sense(self.world.port, self.world.robots, beams=72)
         self._draw()
         self.root.after(50, self._tick)
 

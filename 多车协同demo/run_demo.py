@@ -19,9 +19,9 @@ from port_agv.world import World
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="OriginBot 港口多车协同教学仿真")
     parser.add_argument("--map", default="", help="地图 YAML；不填则按 --phase 选择")
-    parser.add_argument("--phase", type=int, choices=[1, 2, 3], default=3, help="快捷选择一/二/三期地图，默认打开三期大图")
+    parser.add_argument("--phase", type=int, choices=[1, 2, 3, 4], default=3, help="1/2/3 是教室沙盘，4 是梅东码头 OSM 大场景")
     parser.add_argument("--strategy", default="nearest", choices=STRATEGIES)
-    parser.add_argument("--robots", type=int, default=3)
+    parser.add_argument("--robots", type=int, default=0, help="车辆数；0 表示用地图上的全部出生点")
     parser.add_argument("--headless", action="store_true", help="不打开窗口，只跑仿真")
     parser.add_argument("--seconds", type=float, default=180.0, help="无窗口模式最长仿真时间")
     parser.add_argument("--save", default="", help="无窗口模式把结果写到这个文本文件")
@@ -32,7 +32,8 @@ def parse_args() -> argparse.Namespace:
 def main() -> int:
     args = parse_args()
     map_path = Path(args.map) if args.map else default_map_path(args.phase)
-    world = World.from_map(map_path, strategy=args.strategy, robot_count=args.robots)
+    robot_count = args.robots if args.robots > 0 else None
+    world = World.from_map(map_path, strategy=args.strategy, robot_count=robot_count)
     if not args.headless:
         if args.use_2d:
             from port_agv.viz_tk import run_gui
